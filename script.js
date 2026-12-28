@@ -3,148 +3,135 @@ let eventCount = 0;
 let threatLevel = "LOW";
 
 const terminal = document.getElementById("terminal");
+const clock = document.getElementById("clock");
+const threat = document.getElementById("threat");
+const score = document.getElementById("score");
 const arduinoStatus = document.getElementById("arduino");
 const connectButton = document.getElementById("connectArduino");
 
-let serialPort = null;
-let serialWriter = null;
-let serialReader = null;
-let isConnected = false;
+let port = null;
+let writer = null;
+let reader = null;
 
 function log(message, type = "SYSTEM") {
   const time = new Date().toLocaleTimeString();
 
+  if (!terminal) return;
+
   const line = document.createElement("p");
-  const label = document.createElement("span");
-
-  label.textContent = `[${type}] `;
-
-  line.appendChild(document.createTextNode(`[${time}] `));
-  line.appendChild(label);
-  line.appendChild(document.createTextNode(message));
+  line.textContent = `[${time}] [${type}] ${message}`;
 
   terminal.appendChild(line);
   terminal.scrollTop = terminal.scrollHeight;
 
   eventCount++;
-  document.getElementById("events").textContent =
-    String(eventCount).padStart(3, "0");
+
+  const events = document.getElementById("events");
+  if (events) {
+    events.textContent = String(eventCount).padStart(3, "0");
+  }
 }
 
 function updateClock() {
-  document.getElementById("clock").textContent =
-    new Date().toLocaleTimeString();
+  if (clock) {
+    clock.textContent = new Date().toLocaleTimeString();
+  }
 }
 
 setInterval(updateClock, 1000);
 updateClock();
 
-// ARDUINO CONNECTION
+// ARDUINO COMMAND
 
 async function sendArduinoCommand(command) {
-  if (!isConnected || !serialPort || !serialPort.writable) {
-    log("Arduino is not connected.", "HARDWARE");
+  if (!writer) {
+    log("Arduino is not connected.", "WARNING");
     return;
   }
 
   try {
-    const writer = serialPort.writable.getWriter();
-
     await writer.write(
       new TextEncoder().encode(command + "\n")
     );
 
-    writer.releaseLock();
-
-    log("Command sent: " + command, "HARDWARE");
-
+    log("Arduino command sent: " + command, "HARDWARE");
   } catch (error) {
     log("Command failed: " + error.message, "ERROR");
   }
 }
 
+// CONNECT ARDUINO
+
+if (connectButton) {
+  connectButton.addEventListener("click", async () => {
+    try {
+      if (!("serial" in navigator)) {
+        log("Web Serial is unavailable. Open this page in Chrome or Edge.", "ERROR");
+        return;
+      }
+
+      log("Requesting Arduino connection...", "HARDWARE");
+
+      port = await navigator.serial.requestPort();
+
+      await port.open({ baudRate: 115200 });
+
+      writer = port.writable.getWriter();
+
+      if (arduinoStatus) {
+        arduinoStatus.textContent = "ONLINE";
+        arduinoStatus.style.color = "#00e5a0";
+      }
+
+      connectButton.textContent = "ARDUINO CONNECTED";
+
+      log("Arduino connected successfully.", "SUCCESS");
+
+      readArduinoMessages();
+
+      await sendArduinoCommand("STATUS");
+
+    } catch (error) {
+      log("Connection failed: " + error.message, "ERROR");
+    }
+  });
+}
+
+// READ ARDUINO RESPONSES
+
 async function readArduinoMessages() {
-  if (!serialPort || !serialPort.readable) return;
-
-  serialReader = serialPort.readable.getReader();
-
-  const decoder = new TextDecoder();
-  let receivedText = "";
+  if (!port || !port.readable) return;
 
   try {
+    reader = port.readable.getReader();
+
+    const decoder = new TextDecoder();
+
     while (true) {
-      const { value, done } = await serialReader.read();
+      const { value, done } = await reader.read();
 
       if (done) break;
 
-      receivedText += decoder.decode(value, { stream: true });
-
-      const lines = receivedText.split("\n");
-      receivedText = lines.pop();
-
-      for (const message of lines) {
-        const cleanMessage = message.trim();
-
-        if (cleanMessage) {
-          log(cleanMessage, "ARDUINO");
-        }
+      if (value) {
+        const message = decoder.decode(value);
+        message.split(/\r?\n/).filter(Boolean).forEach(line => {
+          log("Arduino: " + line, "HARDWARE");
+        });
       }
     }
   } catch (error) {
-    log("Serial reading stopped: " + error.message, "HARDWARE");
+    log("Arduino reading stopped: " + error.message, "WARNING");
   } finally {
-    if (serialReader) {
-      serialReader.releaseLock();
-      serialReader = null;
+    if (reader) {
+      reader.releaseLock();
+      reader = null;
     }
   }
 }
 
-connectButton.onclick = async function() {
-
-  if (!("serial" in navigator)) {
-    log("Web Serial is not supported in this browser.", "ERROR");
-    return;
-  }
-
-  try {
-    log("Requesting Arduino connection...", "HARDWARE");
-
-    serialPort = await navigator.serial.requestPort();
-
-    await serialPort.open({
-      baudRate: 115200
-    });
-
-    isConnected = true;
-
-    arduinoStatus.textContent = "ONLINE";
-    arduinoStatus.style.color = "#00e5a0";
-
-    connectButton.textContent = "ARDUINO CONNECTED";
-    connectButton.disabled = true;
-
-    log("Arduino USB connection established.", "HARDWARE");
-
-    readArduinoMessages();
-
-    await new Promise(resolve => setTimeout(resolve, 1500));
-
-    await sendArduinoCommand("STATUS");
-
-  } catch (error) {
-    isConnected = false;
-
-    arduinoStatus.textContent = "OFFLINE";
-    arduinoStatus.style.color = "#ff496c";
-
-    log("Connection failed: " + error.message, "ERROR");
-  }
-};
-
 // SECURITY SCAN
 
-document.getElementById("scanBtn").onclick = function() {
+document.getElementById("scanBtn")?.addEventListener("click", () => {
   log("Security scan initiated.", "SCAN");
 
   setTimeout(() => {
@@ -152,80 +139,83 @@ document.getElementById("scanBtn").onclick = function() {
     log("No real system inspection performed.", "INFO");
     log("Demo scan completed.", "SCAN");
   }, 1200);
-};
+});
 
 // SIMULATED THREAT
 
-document.getElementById("threatBtn").onclick = async function() {
+document.getElementById("threatBtn")?.addEventListener("click", async () => {
   threatLevel = "HIGH";
 
-  document.getElementById("threat").textContent = "HIGH";
-  document.getElementById("threat").style.color = "#ff496c";
+  if (threat) {
+    threat.textContent = "HIGH";
+    threat.style.color = "#ff496c";
+  }
 
-  document.getElementById("score").innerHTML = "42<span>%</span>";
+  if (score) score.innerHTML = "42<span>%</span>";
 
   log("Simulated suspicious activity detected!", "ALERT");
   log("Threat level increased to HIGH.", "WARNING");
 
-  if (isConnected) {
-    await sendArduinoCommand("LED_ON");
-  } else {
-    log("Connect Arduino to activate physical alert.", "HARDWARE");
-  }
-};
+  await sendArduinoCommand("LED_ON");
+});
 
 // ACCESS GRANTED
 
-document.getElementById("grantBtn").onclick = function() {
+document.getElementById("grantBtn")?.addEventListener("click", () => {
   const status = document.getElementById("accessStatus");
 
-  status.innerHTML =
-    '<span class="access-dot"></span> ACCESS GRANTED';
-
-  status.style.color = "#00e5a0";
+  if (status) {
+    status.textContent = "ACCESS GRANTED";
+    status.style.color = "#00e5a0";
+  }
 
   log("Demo authentication: ACCESS GRANTED.", "ACCESS");
-};
+});
 
 // ACCESS DENIED
 
-document.getElementById("denyBtn").onclick = function() {
+document.getElementById("denyBtn")?.addEventListener("click", () => {
   const status = document.getElementById("accessStatus");
 
-  status.innerHTML =
-    '<span class="access-dot" style="background:#ff496c;box-shadow:0 0 12px #ff496c"></span> ACCESS DENIED';
-
-  status.style.color = "#ff496c";
+  if (status) {
+    status.textContent = "ACCESS DENIED";
+    status.style.color = "#ff496c";
+  }
 
   log("Demo authentication: ACCESS DENIED.", "ACCESS");
-};
+});
 
 // RESET
 
-document.getElementById("resetBtn").onclick = async function() {
+document.getElementById("resetBtn")?.addEventListener("click", async () => {
   threatLevel = "LOW";
+  eventCount = 0;
 
-  document.getElementById("threat").textContent = "LOW";
-  document.getElementById("threat").style.color = "#00e5a0";
-
-  document.getElementById("score").innerHTML = "98<span>%</span>";
-
-  document.getElementById("accessStatus").innerHTML =
-    '<span class="access-dot"></span> AWAITING AUTHENTICATION';
-
-  document.getElementById("accessStatus").style.color = "#8294aa";
-
-  if (isConnected) {
-    await sendArduinoCommand("LED_OFF");
+  if (threat) {
+    threat.textContent = "LOW";
+    threat.style.color = "#00e5a0";
   }
 
-  terminal.innerHTML = "";
-  eventCount = 0;
-  document.getElementById("events").textContent = "000";
+  if (score) score.innerHTML = "98<span>%</span>";
+
+  const events = document.getElementById("events");
+  if (events) events.textContent = "000";
+
+  const status = document.getElementById("accessStatus");
+  if (status) {
+    status.textContent = "AWAITING AUTHENTICATION";
+    status.style.color = "#8294aa";
+  }
+
+  if (terminal) terminal.innerHTML = "";
 
   log("Security environment reset.", "SYSTEM");
   log("All demo indicators restored.", "SYSTEM");
-};
+
+  await sendArduinoCommand("LED_OFF");
+});
+
+// STARTUP
 
 log("CYBERPHANTOM dashboard initialised.", "SYSTEM");
 log("All simulation modules operational.", "SYSTEM");
