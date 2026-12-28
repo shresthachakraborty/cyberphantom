@@ -1,324 +1,445 @@
-
-// ==========================================
-// CYBERPHANTOM - CYBER DEFENCE COMMAND CENTER
-// ==========================================
-
-let eventCount = 0;
-let threatLevel = "LOW";
-
-let arduinoPort = null;
-let arduinoWriter = null;
-let arduinoReader = null;
-let keepReading = false;
-
-const terminal = document.getElementById("terminal");
-const clock = document.getElementById("clock");
-const threat = document.getElementById("threat");
-const score = document.getElementById("score");
-const arduinoStatus = document.getElementById("arduino");
-const connectButton = document.getElementById("connectArduino");
-
-// ==========================================
-// TERMINAL SYSTEM
-// ==========================================
-
-function log(message, type = "SYSTEM") {
-    if (!terminal) return;
-
-    const time = new Date().toLocaleTimeString();
-
-    const line = document.createElement("p");
-    const label = document.createElement("span");
-
-    label.textContent = `[${type}] `;
-
-    line.appendChild(document.createTextNode(`[${time}] `));
-    line.appendChild(label);
-    line.appendChild(document.createTextNode(message));
-
-    terminal.appendChild(line);
-    terminal.scrollTop = terminal.scrollHeight;
-
-    eventCount++;
-
-    const events = document.getElementById("events");
-
-    if (events) {
-        events.textContent = String(eventCount).padStart(3, "0");
-    }
+* {
+  font-family: 'Segoe UI', Arial, sans-serif;
 }
 
-// ==========================================
-// LIVE CLOCK
-// ==========================================
-
-function updateClock() {
-    if (clock) {
-        clock.textContent = new Date().toLocaleTimeString();
-    }
+.brand h1,
+.welcome h2,
+.stat h2,
+.panel-heading h3,
+.clock {
+  font-family: 'Arial', sans-serif;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+:root {
+  --bg: #050b14;
+  --panel: #0b1625;
+  --border: #1b3045;
+  --green: #00e5a0;
+  --blue: #2695ff;
+  --text: #e5edf7;
+  --muted: #8294aa;
+  --red: #ff496c;
 }
 
-updateClock();
-setInterval(updateClock, 1000);
-
-// ==========================================
-// ARDUINO COMMUNICATION
-// ==========================================
-
-async function sendArduinoCommand(command) {
-
-    if (!arduinoWriter) {
-        log("Arduino hardware is offline.", "WARNING");
-        return;
-    }
-
-    try {
-        await arduinoWriter.write(
-            new TextEncoder().encode(command + "\n")
-        );
-
-        log(`Command transmitted: ${command}`, "HARDWARE");
-
-    } catch (error) {
-        log(`Transmission error: ${error.message}`, "ERROR");
-    }
+* {
+  box-sizing: border-box;
 }
 
-// ==========================================
-// READ ARDUINO SERIAL MESSAGES
-// ==========================================
-
-async function readArduinoMessages() {
-
-    if (!arduinoPort || !arduinoPort.readable) return;
-
-    keepReading = true;
-
-    try {
-        arduinoReader = arduinoPort.readable.getReader();
-
-        const decoder = new TextDecoder();
-        let buffer = "";
-
-        while (keepReading) {
-
-            const { value, done } = await arduinoReader.read();
-
-            if (done) break;
-
-            if (value) {
-                buffer += decoder.decode(value, { stream: true });
-
-                const lines = buffer.split(/\r?\n/);
-                buffer = lines.pop();
-
-                lines.forEach(message => {
-                    if (message.trim()) {
-                        log(message.trim(), "ARDUINO");
-                    }
-                });
-            }
-        }
-
-    } catch (error) {
-        if (keepReading) {
-            log(`Serial read error: ${error.message}`, "ERROR");
-        }
-
-    } finally {
-        if (arduinoReader) {
-            arduinoReader.releaseLock();
-            arduinoReader = null;
-        }
-    }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
 }
 
-// ==========================================
-// CONNECT ARDUINO BUTTON
-// ==========================================
-
-if (connectButton) {
-
-    connectButton.addEventListener("click", async () => {
-
-        try {
-
-            if (!("serial" in navigator)) {
-                log("Web Serial API unavailable. Use Chrome or Edge over HTTPS.", "ERROR");
-                return;
-            }
-
-            if (arduinoPort) {
-                log("Arduino is already connected.", "INFO");
-                return;
-            }
-
-            log("Requesting Arduino connection...", "HARDWARE");
-
-            arduinoPort = await navigator.serial.requestPort();
-
-            await arduinoPort.open({
-                baudRate: 115200
-            });
-
-            arduinoWriter = arduinoPort.writable.getWriter();
-
-            if (arduinoStatus) {
-                arduinoStatus.textContent = "ONLINE";
-                arduinoStatus.style.color = "#00e5a0";
-            }
-
-            connectButton.textContent = "ARDUINO CONNECTED";
-
-            log("Hardware connection established.", "SUCCESS");
-
-            readArduinoMessages();
-
-            await sendArduinoCommand("STATUS");
-
-        } catch (error) {
-
-            arduinoPort = null;
-            arduinoWriter = null;
-
-            log(`Connection failed: ${error.message}`, "ERROR");
-
-            if (arduinoStatus) {
-                arduinoStatus.textContent = "OFFLINE";
-            }
-        }
-    });
+.app {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 0%, #10233a 0%, transparent 55%),
+    var(--bg);
 }
 
-// ==========================================
-// SECURITY SCAN
-// ==========================================
+.topbar {
+  height: 85px;
+  border-bottom: 1px solid var(--border);
+  padding: 0 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
 
-document.getElementById("scanBtn")?.addEventListener("click", () => {
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
 
-    log("Security scan initiated.", "SCAN");
+.brand-icon {
+  font-size: 36px;
+  color: var(--green);
+}
 
-    setTimeout(() => {
-        log("Scanning simulated security indicators...", "SCAN");
-    }, 500);
+.brand h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 17px;
+  letter-spacing: 3px;
+  margin: 0;
+}
 
-    setTimeout(() => {
-        log("Checking system status...", "SCAN");
-    }, 1000);
+.brand small {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
 
-    setTimeout(() => {
-        log("No real system inspection performed.", "INFO");
-        log("Security scan completed.", "SUCCESS");
-    }, 1600);
-});
+.top-status {
+  color: var(--green);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
 
-// ==========================================
-// SIMULATED THREAT DETECTION
-// ==========================================
+.pulse, .access-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 12px var(--green);
+  margin-right: 7px;
+}
 
-document.getElementById("threatBtn")?.addEventListener("click", async () => {
+main {
+  max-width: 1250px;
+  margin: auto;
+  padding: 38px 25px;
+}
 
-    threatLevel = "HIGH";
+.welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
 
-    if (threat) {
-        threat.textContent = "HIGH";
-        threat.style.color = "#ff496c";
-    }
+.eyebrow {
+  color: var(--green);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
 
-    if (score) {
-        score.innerHTML = "42<span>%</span>";
-    }
+h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 30px;
+  margin: 10px 0;
+}
 
-    log("Suspicious activity simulated!", "ALERT");
-    log("Threat level elevated to HIGH.", "WARNING");
-    log("Activating hardware alert...", "HARDWARE");
+.welcome h2 span {
+  color: var(--blue);
+}
 
-    await sendArduinoCommand("LED_ON");
-});
+.sub, small, .note {
+  color: var(--muted);
+  font-size: 11px;
+}
 
-// ==========================================
-// ACCESS GRANTED
-// ==========================================
+.clock {
+  font-family: 'Orbitron', sans-serif;
+  color: var(--green);
+  font-size: 22px;
+}
 
-document.getElementById("grantBtn")?.addEventListener("click", () => {
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-bottom: 18px;
+}
 
-    const status = document.getElementById("accessStatus");
+.panel {
+  background: linear-gradient(145deg, #0d1b2c, #091321);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 20px;
+  box-shadow: 0 8px 25px #0003;
+}
 
-    if (status) {
-        status.innerHTML =
-            '<span class="access-dot"></span> ACCESS GRANTED';
+.stat p {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
 
-        status.style.color = "#00e5a0";
-    }
+.stat h2 {
+  color: var(--green);
+  font-size: 25px;
+}
 
-    log("Demo authentication: ACCESS GRANTED.", "ACCESS");
-});
+.stat h2 span {
+  font-size: 15px;
+}
 
-// ==========================================
-// ACCESS DENIED
-// ==========================================
+.stat small {
+  font-size: 9px;
+}
 
-document.getElementById("denyBtn")?.addEventListener("click", () => {
+.blue {
+  color: var(--blue) !important;
+  font-size: 20px !important;
+}
 
-    const status = document.getElementById("accessStatus");
+.dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 18px;
+  margin-bottom: 18px;
+}
 
-    if (status) {
-        status.innerHTML =
-            '<span class="access-dot"></span> ACCESS DENIED';
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
 
-        status.style.color = "#ff496c";
-    }
+.panel-heading h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
 
-    log("Demo authentication: ACCESS DENIED.", "ACCESS");
-});
+.live {
+  color: var(--green);
+  font-size: 9px;
+}
 
-// ==========================================
-// RESET SYSTEM
-// ==========================================
+.radar {
+  width: 240px;
+  height: 240px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid #147a69;
+  border-radius: 50%;
+  margin: 15px auto;
+  position: relative;
+  overflow: hidden;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 29px,
+    #00e5a018 30px
+  );
+}
 
-document.getElementById("resetBtn")?.addEventListener("click", async () => {
+.radar-ring {
+  position: absolute;
+  border: 1px solid #00e5a055;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
 
-    threatLevel = "LOW";
-    eventCount = 0;
+.ring1 { width: 33%; height: 33%; }
+.ring2 { width: 66%; height: 66%; }
+.ring3 { width: 100%; height: 100%; }
 
-    if (threat) {
-        threat.textContent = "LOW";
-        threat.style.color = "#00e5a0";
-    }
+.radar-cross {
+  position: absolute;
+  width: 100%;
+  height: 1px;
+  top: 50%;
+  background: #00e5a044;
+}
 
-    if (score) {
-        score.innerHTML = "98<span>%</span>";
-    }
+.radar-cross:after {
+  content: '';
+  position: absolute;
+  height: 240px;
+  width: 1px;
+  left: 50%;
+  top: -120px;
+  background: #00e5a044;
+}
 
-    const events = document.getElementById("events");
+.radar-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    #00e5a055 55deg,
+    transparent 90deg
+  );
+  animation: rotate 4s linear infinite;
+}
 
-    if (events) {
-        events.textContent = "000";
-    }
+.radar-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: var(--green);
+  border-radius: 50%;
+  top: 35%;
+  left: 65%;
+  box-shadow: 0 0 14px var(--green);
+}
 
-    const status = document.getElementById("accessStatus");
+.radar-label {
+  position: absolute;
+  bottom: 12px;
+  width: 100%;
+  text-align: center;
+  font-size: 9px;
+  color: var(--green);
+  letter-spacing: 2px;
+}
 
-    if (status) {
-        status.innerHTML =
-            '<span class="access-dot"></span> AWAITING AUTHENTICATION';
+.radar-caption {
+  text-align: center;
+  color: var(--muted);
+  font-size: 9px;
+}
 
-        status.style.color = "#8294aa";
-    }
+@keyframes rotate {
+  to { transform: rotate(360deg); }
+}
 
-    if (terminal) {
-        terminal.innerHTML = "";
-    }
+.terminal {
+  height: 220px;
+  overflow-y: auto;
+  background: #030912;
+  border: 1px solid #172b3c;
+  padding: 14px;
+  font-family: monospace;
+  font-size: 11px;
+  color: #a9bbca;
+}
 
-    log("Security environment reset.", "SYSTEM");
-    log("All demo indicators restored.", "SYSTEM");
+.terminal p {
+  margin: 0 0 13px;
+}
 
-    await sendArduinoCommand("LED_OFF");
-});
+.terminal p span {
+  color: var(--green);
+}
 
-// ==========================================
-// STARTUP
-// ==========================================
+.terminal-input {
+  background: #030912;
+  padding: 12px;
+  font-family: monospace;
+  color: var(--green);
+  font-size: 11px;
+}
 
-log("CYBERPHANTOM command center initialized.", "SYSTEM");
-log("Security modules operational.", "SYSTEM");
-log("Hardware interface awaiting connection.", "HARDWARE");
+.cursor {
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.action {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin: 12px 0;
+  background: #102337;
+  color: var(--blue);
+  border: 1px solid #24527b;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 10px;
+  letter-spacing: 1px;
+  font-weight: bold;
+}
+
+.action:hover {
+  background: #183651;
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.simulate {
+  color: #ff9d55;
+  border-color: #8b5030;
+}
+
+.reset {
+  color: var(--muted);
+  border-color: var(--border);
+}
+
+.access-status {
+  color: var(--muted);
+  font-size: 10px;
+  padding: 20px 0;
+}
+
+.access-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.access-buttons button {
+  flex: 1;
+  padding: 12px 5px;
+  border: 1px solid var(--green);
+  color: var(--green);
+  background: #102a28;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.access-buttons button:last-child {
+  border-color: var(--red);
+  color: var(--red);
+  background: #291521;
+}
+
+footer {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  margin-top: 30px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+@media(max-width: 750px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome {
+    align-items: flex-start;
+    gap: 15px;
+    flex-direction: column;
+  }
+
+  .clock {
+    font-size: 17px;
+  }
+
+  .topbar {
+    padding: 0 15px;
+  }
+
+  .brand h1 {
+    font-size: 13px;
+  }
+}
+body {
+  background: #050b14 !important;
+  color: #e5edf7 !important;
+}
+
+.panel {
+  background: linear-gradient(145deg, #0d1b2c, #091321) !important;
+  border: 1px solid #1b3045 !important;
+}
+
+.brand-icon,
+.stat h2,
+.clock,
+.radar-label {
+  color: #00e5a0 !important;
+}
+
+.welcome h2 span {
+  color: #2695ff !important;
+}
+.top-status,
+.live {
+  color: #00e5a0 !important;
+}
