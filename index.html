@@ -13,152 +13,66 @@
 <div class="app">
 
   <header class="topbar">
-    <div class="brand">
-      <span class="brand-icon">◈</span>
-      <div>
-        <h1>CYBERPHANTOM</h1>
-        <small>CYBER DEFENCE INTELLIGENCE</small>
-      </div>
+    <div>
+      <h1>CYBERPHANTOM</h1>
+      <p>CYBER DEFENCE COMMAND CENTER</p>
     </div>
-
-    <div class="top-status">
-      <span class="pulse"></span>
-      SYSTEM ONLINE
+    <div class="system-status">
+      <span class="access-dot"></span> SYSTEM ONLINE
     </div>
   </header>
 
   <main>
 
-    <section class="welcome">
-      <div>
-        <p class="eyebrow">SECURITY OPERATIONS CENTER / 01</p>
-        <h2>Command <span>Centre.</span></h2>
-        <p class="sub">Monitoring environment · Simulation mode</p>
+    <section class="dashboard">
+
+      <div class="panel">
+        <h2>LOCAL SYSTEM TIME</h2>
+        <h1 id="clock">00:00:00</h1>
       </div>
 
-      <div class="clock" id="clock">00:00:00</div>
-    </section>
-
-    <section class="stats">
-
-      <div class="panel stat">
-        <p>THREAT LEVEL</p>
-        <h2 id="threat">LOW</h2>
-        <small>SIMULATED ASSESSMENT</small>
+      <div class="panel">
+        <h2>THREAT LEVEL</h2>
+        <h1 id="threat">LOW</h1>
       </div>
 
-      <div class="panel stat">
-        <p>SECURITY SCORE</p>
-        <h2 id="score">98<span>%</span></h2>
-        <small>DEMO METRIC</small>
+      <div class="panel">
+        <h2>SECURITY SCORE</h2>
+        <h1 id="score">98<span>%</span></h1>
       </div>
 
-      <div class="panel stat">
-        <p>ARDUINO STATUS</p>
-        <h2 class="blue" id="arduino">OFFLINE</h2>
-        <small>HARDWARE LINK</small>
+      <div class="panel">
+        <h2>ARDUINO HARDWARE</h2>
+        <h1 id="arduino">OFFLINE</h1>
         <button id="connectArduino">CONNECT ARDUINO</button>
       </div>
 
     </section>
 
-    <section class="dashboard">
+    <section class="panel">
+      <h2>SECURITY OPERATIONS</h2>
 
-      <div class="panel radar-panel">
-
-        <div class="panel-heading">
-          <h3>◉ THREAT RADAR</h3>
-          <span class="live">● SIMULATION</span>
-        </div>
-
-        <div class="radar">
-          <div class="radar-ring ring1"></div>
-          <div class="radar-ring ring2"></div>
-          <div class="radar-ring ring3"></div>
-          <div class="radar-cross"></div>
-          <div class="radar-sweep"></div>
-          <div class="radar-dot"></div>
-          <div class="radar-label">SCANNING</div>
-        </div>
-
-        <p class="radar-caption">
-          SIMULATED THREAT DETECTION ACTIVE
-        </p>
-
-      </div>
-
-      <div class="panel activity-panel">
-
-        <div class="panel-heading">
-          <h3>⌘ LIVE TERMINAL</h3>
-          <span class="live">● ACTIVE</span>
-        </div>
-
-        <div class="terminal" id="terminal">
-          <p><span>[SYSTEM]</span> Initialising console...</p>
-          <p><span>[SYSTEM]</span> Security modules loaded.</p>
-          <p><span>[NETWORK]</span> Waiting for hardware...</p>
-          <p><span>[STATUS]</span> Simulation environment ready.</p>
-        </div>
-
-        <div class="terminal-input">
-          <span>root@cyberphantom:~$</span>
-          <span class="cursor">_</span>
-        </div>
-
-      </div>
-
+      <button id="scanBtn">RUN SECURITY SCAN</button>
+      <button id="threatBtn">SIMULATE THREAT</button>
+      <button id="resetBtn">RESET SYSTEM</button>
     </section>
 
-    <section class="dashboard lower">
+    <section class="panel">
+      <h2>ACCESS CONTROL</h2>
 
-      <div class="panel control-panel">
+      <h3 id="accessStatus">
+        <span class="access-dot"></span>
+        AWAITING AUTHENTICATION
+      </h3>
 
-        <div class="panel-heading">
-          <h3>◈ SECURITY CONTROLS</h3>
-        </div>
-
-        <button class="action scan" id="scanBtn">
-          ⌕ INITIATE SECURITY SCAN
-        </button>
-
-        <button class="action simulate" id="threatBtn">
-          ⚠ SIMULATE THREAT EVENT
-        </button>
-
-        <button class="action reset" id="resetBtn">
-          ↻ RESET ENVIRONMENT
-        </button>
-
-      </div>
-
-      <div class="panel access-panel">
-
-        <div class="panel-heading">
-          <h3>◈ ACCESS CONTROL</h3>
-        </div>
-
-        <div class="access-status" id="accessStatus">
-          <span class="access-dot"></span>
-          AWAITING AUTHENTICATION
-        </div>
-
-        <div class="access-buttons">
-          <button id="grantBtn">GRANT ACCESS</button>
-          <button id="denyBtn">DENY ACCESS</button>
-        </div>
-
-        <p class="note">DEMO AUTHENTICATION ENVIRONMENT</p>
-
-      </div>
-
+      <button id="grantBtn">GRANT ACCESS</button>
+      <button id="denyBtn">DENY ACCESS</button>
     </section>
 
-    <footer>
-      CYBERPHANTOM v1.0
-      <span>EDUCATIONAL SECURITY SIMULATOR</span>
-      <span>ARDUINO INTEGRATION: PENDING</span>
-    </footer>
+    <section class="panel">
+      <h2>LIVE SYSTEM TERMINAL</h2>
+      <div id="terminal"></div>
+    </section>
 
   </main>
 
