@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,8 +7,11 @@
   <title>CYBERPHANTOM</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
+
 <div class="app">
+
   <header class="topbar">
     <div class="brand">
       <span class="brand-icon">◈</span>
@@ -24,16 +28,19 @@
   </header>
 
   <main>
+
     <section class="welcome">
       <div>
         <p class="eyebrow">SECURITY OPERATIONS CENTER / 01</p>
         <h2>Command <span>Centre.</span></h2>
         <p class="sub">Monitoring environment · Simulation mode</p>
       </div>
+
       <div class="clock" id="clock">00:00:00</div>
     </section>
 
     <section class="stats">
+
       <div class="panel stat">
         <p>THREAT LEVEL</p>
         <h2 id="threat">LOW</h2>
@@ -47,22 +54,18 @@
       </div>
 
       <div class="panel stat">
-      <p>ARDUINO STATUS</p>
-      <h2 class="blue" id="arduino">OFFLINE</h2>
-      <small>HARDWARE LINK</small>
-      <button id="connectArduino">CONNECT ARDUINO</button>
-    </div>  
-
-      <div class="panel stat">
         <p>ARDUINO STATUS</p>
         <h2 class="blue" id="arduino">OFFLINE</h2>
         <small>HARDWARE LINK</small>
+        <button id="connectArduino">CONNECT ARDUINO</button>
       </div>
+
     </section>
 
     <section class="dashboard">
 
       <div class="panel radar-panel">
+
         <div class="panel-heading">
           <h3>◉ THREAT RADAR</h3>
           <span class="live">● SIMULATION</span>
@@ -81,9 +84,11 @@
         <p class="radar-caption">
           SIMULATED THREAT DETECTION ACTIVE
         </p>
+
       </div>
 
       <div class="panel activity-panel">
+
         <div class="panel-heading">
           <h3>⌘ LIVE TERMINAL</h3>
           <span class="live">● ACTIVE</span>
@@ -100,6 +105,7 @@
           <span>root@cyberphantom:~$</span>
           <span class="cursor">_</span>
         </div>
+
       </div>
 
     </section>
@@ -107,6 +113,7 @@
     <section class="dashboard lower">
 
       <div class="panel control-panel">
+
         <div class="panel-heading">
           <h3>◈ SECURITY CONTROLS</h3>
         </div>
@@ -122,9 +129,11 @@
         <button class="action reset" id="resetBtn">
           ↻ RESET ENVIRONMENT
         </button>
+
       </div>
 
       <div class="panel access-panel">
+
         <div class="panel-heading">
           <h3>◈ ACCESS CONTROL</h3>
         </div>
@@ -140,6 +149,7 @@
         </div>
 
         <p class="note">DEMO AUTHENTICATION ENVIRONMENT</p>
+
       </div>
 
     </section>
@@ -151,4 +161,10 @@
     </footer>
 
   </main>
+
 </div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
