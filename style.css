@@ -1,445 +1,112 @@
-* {
-  font-family: 'Segoe UI', Arial, sans-serif;
+let eventCount = 0;
+let threatLevel = "LOW";
+
+const terminal = document.getElementById("terminal");
+
+function log(message, type = "SYSTEM") {
+  const time = new Date().toLocaleTimeString();
+
+  const line = document.createElement("p");
+  const label = document.createElement("span");
+
+  label.textContent = `[${type}] `;
+
+  line.appendChild(document.createTextNode(`[${time}] `));
+  line.appendChild(label);
+  line.appendChild(document.createTextNode(message));
+
+  terminal.appendChild(line);
+  terminal.scrollTop = terminal.scrollHeight;
+
+  eventCount++;
+  document.getElementById("events").textContent =
+    String(eventCount).padStart(3, "0");
 }
 
-.brand h1,
-.welcome h2,
-.stat h2,
-.panel-heading h3,
-.clock {
-  font-family: 'Arial', sans-serif;
-  font-weight: 700;
-  letter-spacing: 2px;
-}
-:root {
-  --bg: #050b14;
-  --panel: #0b1625;
-  --border: #1b3045;
-  --green: #00e5a0;
-  --blue: #2695ff;
-  --text: #e5edf7;
-  --muted: #8294aa;
-  --red: #ff496c;
+function updateClock() {
+  document.getElementById("clock").textContent =
+    new Date().toLocaleTimeString();
 }
 
-* {
-  box-sizing: border-box;
-}
+setInterval(updateClock, 1000);
+updateClock();
 
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Inter', sans-serif;
-}
+// SECURITY SCAN
 
-.app {
-  min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 50% 0%, #10233a 0%, transparent 55%),
-    var(--bg);
-}
+document.getElementById("scanBtn").onclick = function() {
+  log("Security scan initiated.", "SCAN");
 
-.topbar {
-  height: 85px;
-  border-bottom: 1px solid var(--border);
-  padding: 0 5%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+  setTimeout(() => {
+    log("Checking simulated security indicators.", "SCAN");
+    log("No real system inspection performed.", "INFO");
+    log("Demo scan completed.", "SCAN");
+  }, 1200);
+};
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
+// SIMULATED THREAT
 
-.brand-icon {
-  font-size: 36px;
-  color: var(--green);
-}
+document.getElementById("threatBtn").onclick = function() {
+  threatLevel = "HIGH";
 
-.brand h1 {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 17px;
-  letter-spacing: 3px;
-  margin: 0;
-}
+  document.getElementById("threat").textContent = "HIGH";
+  document.getElementById("threat").style.color = "#ff496c";
 
-.brand small {
-  color: var(--muted);
-  font-size: 9px;
-  letter-spacing: 2px;
-}
+  document.getElementById("score").innerHTML = "42<span>%</span>";
 
-.top-status {
-  color: var(--green);
-  font-size: 10px;
-  letter-spacing: 1px;
-}
+  log("Simulated suspicious activity detected!", "ALERT");
+  log("Threat level increased to HIGH.", "WARNING");
+  log("Physical alert integration pending.", "HARDWARE");
+};
 
-.pulse, .access-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 12px var(--green);
-  margin-right: 7px;
-}
+// ACCESS GRANTED
 
-main {
-  max-width: 1250px;
-  margin: auto;
-  padding: 38px 25px;
-}
+document.getElementById("grantBtn").onclick = function() {
+  const status = document.getElementById("accessStatus");
 
-.welcome {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 28px;
-}
+  status.innerHTML =
+    '<span class="access-dot"></span> ACCESS GRANTED';
 
-.eyebrow {
-  color: var(--green);
-  font-size: 10px;
-  letter-spacing: 2px;
-}
+  status.style.color = "#00e5a0";
 
-h2 {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 30px;
-  margin: 10px 0;
-}
+  log("Demo authentication: ACCESS GRANTED.", "ACCESS");
+};
 
-.welcome h2 span {
-  color: var(--blue);
-}
+// ACCESS DENIED
 
-.sub, small, .note {
-  color: var(--muted);
-  font-size: 11px;
-}
+document.getElementById("denyBtn").onclick = function() {
+  const status = document.getElementById("accessStatus");
 
-.clock {
-  font-family: 'Orbitron', sans-serif;
-  color: var(--green);
-  font-size: 22px;
-}
+  status.innerHTML =
+    '<span class="access-dot" style="background:#ff496c;box-shadow:0 0 12px #ff496c"></span> ACCESS DENIED';
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 15px;
-  margin-bottom: 18px;
-}
+  status.style.color = "#ff496c";
 
-.panel {
-  background: linear-gradient(145deg, #0d1b2c, #091321);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 20px;
-  box-shadow: 0 8px 25px #0003;
-}
+  log("Demo authentication: ACCESS DENIED.", "ACCESS");
+};
 
-.stat p {
-  font-size: 10px;
-  color: var(--muted);
-  letter-spacing: 1px;
-}
+// RESET
 
-.stat h2 {
-  color: var(--green);
-  font-size: 25px;
-}
+document.getElementById("resetBtn").onclick = function() {
+  threatLevel = "LOW";
+  eventCount = 0;
 
-.stat h2 span {
-  font-size: 15px;
-}
+  document.getElementById("threat").textContent = "LOW";
+  document.getElementById("threat").style.color = "#00e5a0";
 
-.stat small {
-  font-size: 9px;
-}
+  document.getElementById("score").innerHTML = "98<span>%</span>";
 
-.blue {
-  color: var(--blue) !important;
-  font-size: 20px !important;
-}
+  document.getElementById("events").textContent = "000";
 
-.dashboard {
-  display: grid;
-  grid-template-columns: 1fr 1.3fr;
-  gap: 18px;
-  margin-bottom: 18px;
-}
+  document.getElementById("accessStatus").innerHTML =
+    '<span class="access-dot"></span> AWAITING AUTHENTICATION';
 
-.panel-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
+  document.getElementById("accessStatus").style.color = "#8294aa";
 
-.panel-heading h3 {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 12px;
-  letter-spacing: 1px;
-}
+  terminal.innerHTML = "";
 
-.live {
-  color: var(--green);
-  font-size: 9px;
-}
+  log("Security environment reset.", "SYSTEM");
+  log("All demo indicators restored.", "SYSTEM");
+};
 
-.radar {
-  width: 240px;
-  height: 240px;
-  max-width: 100%;
-  aspect-ratio: 1;
-  border: 1px solid #147a69;
-  border-radius: 50%;
-  margin: 15px auto;
-  position: relative;
-  overflow: hidden;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 29px,
-    #00e5a018 30px
-  );
-}
-
-.radar-ring {
-  position: absolute;
-  border: 1px solid #00e5a055;
-  border-radius: 50%;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.ring1 { width: 33%; height: 33%; }
-.ring2 { width: 66%; height: 66%; }
-.ring3 { width: 100%; height: 100%; }
-
-.radar-cross {
-  position: absolute;
-  width: 100%;
-  height: 1px;
-  top: 50%;
-  background: #00e5a044;
-}
-
-.radar-cross:after {
-  content: '';
-  position: absolute;
-  height: 240px;
-  width: 1px;
-  left: 50%;
-  top: -120px;
-  background: #00e5a044;
-}
-
-.radar-sweep {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    #00e5a055 55deg,
-    transparent 90deg
-  );
-  animation: rotate 4s linear infinite;
-}
-
-.radar-dot {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  background: var(--green);
-  border-radius: 50%;
-  top: 35%;
-  left: 65%;
-  box-shadow: 0 0 14px var(--green);
-}
-
-.radar-label {
-  position: absolute;
-  bottom: 12px;
-  width: 100%;
-  text-align: center;
-  font-size: 9px;
-  color: var(--green);
-  letter-spacing: 2px;
-}
-
-.radar-caption {
-  text-align: center;
-  color: var(--muted);
-  font-size: 9px;
-}
-
-@keyframes rotate {
-  to { transform: rotate(360deg); }
-}
-
-.terminal {
-  height: 220px;
-  overflow-y: auto;
-  background: #030912;
-  border: 1px solid #172b3c;
-  padding: 14px;
-  font-family: monospace;
-  font-size: 11px;
-  color: #a9bbca;
-}
-
-.terminal p {
-  margin: 0 0 13px;
-}
-
-.terminal p span {
-  color: var(--green);
-}
-
-.terminal-input {
-  background: #030912;
-  padding: 12px;
-  font-family: monospace;
-  color: var(--green);
-  font-size: 11px;
-}
-
-.cursor {
-  animation: blink 1s infinite;
-}
-
-@keyframes blink {
-  50% { opacity: 0; }
-}
-
-.action {
-  display: block;
-  width: 100%;
-  padding: 14px;
-  margin: 12px 0;
-  background: #102337;
-  color: var(--blue);
-  border: 1px solid #24527b;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 10px;
-  letter-spacing: 1px;
-  font-weight: bold;
-}
-
-.action:hover {
-  background: #183651;
-  border-color: var(--green);
-  color: var(--green);
-}
-
-.simulate {
-  color: #ff9d55;
-  border-color: #8b5030;
-}
-
-.reset {
-  color: var(--muted);
-  border-color: var(--border);
-}
-
-.access-status {
-  color: var(--muted);
-  font-size: 10px;
-  padding: 20px 0;
-}
-
-.access-buttons {
-  display: flex;
-  gap: 10px;
-}
-
-.access-buttons button {
-  flex: 1;
-  padding: 12px 5px;
-  border: 1px solid var(--green);
-  color: var(--green);
-  background: #102a28;
-  cursor: pointer;
-  font-size: 10px;
-}
-
-.access-buttons button:last-child {
-  border-color: var(--red);
-  color: var(--red);
-  background: #291521;
-}
-
-footer {
-  border-top: 1px solid var(--border);
-  padding-top: 20px;
-  margin-top: 30px;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: 9px;
-  color: var(--muted);
-  letter-spacing: 1px;
-}
-
-@media(max-width: 750px) {
-  .stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .dashboard {
-    grid-template-columns: 1fr;
-  }
-
-  .welcome {
-    align-items: flex-start;
-    gap: 15px;
-    flex-direction: column;
-  }
-
-  .clock {
-    font-size: 17px;
-  }
-
-  .topbar {
-    padding: 0 15px;
-  }
-
-  .brand h1 {
-    font-size: 13px;
-  }
-}
-body {
-  background: #050b14 !important;
-  color: #e5edf7 !important;
-}
-
-.panel {
-  background: linear-gradient(145deg, #0d1b2c, #091321) !important;
-  border: 1px solid #1b3045 !important;
-}
-
-.brand-icon,
-.stat h2,
-.clock,
-.radar-label {
-  color: #00e5a0 !important;
-}
-
-.welcome h2 span {
-  color: #2695ff !important;
-}
-.top-status,
-.live {
-  color: #00e5a0 !important;
-}
+log("CYBERPHANTOM dashboard initialised.", "SYSTEM");
+log("All simulation modules operational.", "SYSTEM");
