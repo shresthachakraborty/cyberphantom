@@ -2,82 +2,96 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CYBERPHANTOM</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CYBERPHANTOM | Cyber Defence Center</title>
+
+    <!-- FUTURISTIC FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+    <!-- ORIGINAL STYLESHEET -->
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
 <div class="app">
 
-  <header class="topbar">
-    <div>
-      <h1>CYBERPHANTOM</h1>
-      <p>CYBER DEFENCE COMMAND CENTER</p>
-    </div>
-    <div class="system-status">
-      <span class="access-dot"></span> SYSTEM ONLINE
-    </div>
-  </header>
+    <header class="topbar">
+        <div>
+            <h1>CYBERPHANTOM</h1>
+            <p>CYBER DEFENCE COMMAND CENTER</p>
+        </div>
 
-  <main>
+        <div class="system-status">
+            <span class="access-dot"></span>
+            SYSTEM ONLINE
+        </div>
+    </header>
 
-    <section class="dashboard">
+    <main>
 
-      <div class="panel">
-        <h2>LOCAL SYSTEM TIME</h2>
-        <h1 id="clock">00:00:00</h1>
-      </div>
+        <section class="dashboard">
 
-      <div class="panel">
-        <h2>THREAT LEVEL</h2>
-        <h1 id="threat">LOW</h1>
-      </div>
+            <div class="panel">
+                <h2>SYSTEM TIME</h2>
+                <h1 id="clock">00:00:00</h1>
+            </div>
 
-      <div class="panel">
-        <h2>SECURITY SCORE</h2>
-        <h1 id="score">98<span>%</span></h1>
-      </div>
+            <div class="panel">
+                <h2>THREAT LEVEL</h2>
+                <h1 id="threat">LOW</h1>
+            </div>
 
-      <div class="panel">
-        <h2>ARDUINO HARDWARE</h2>
-        <h1 id="arduino">OFFLINE</h1>
-        <button id="connectArduino">CONNECT ARDUINO</button>
-      </div>
+            <div class="panel">
+                <h2>SECURITY SCORE</h2>
+                <h1 id="score">98<span>%</span></h1>
+            </div>
 
-    </section>
+            <div class="panel">
+                <h2>ARDUINO HARDWARE</h2>
+                <h1 id="arduino">OFFLINE</h1>
+                <button id="connectArduino">
+                    CONNECT ARDUINO
+                </button>
+            </div>
 
-    <section class="panel">
-      <h2>SECURITY OPERATIONS</h2>
+        </section>
 
-      <button id="scanBtn">RUN SECURITY SCAN</button>
-      <button id="threatBtn">SIMULATE THREAT</button>
-      <button id="resetBtn">RESET SYSTEM</button>
-    </section>
+        <section class="panel">
+            <h2>SECURITY OPERATIONS</h2>
 
-    <section class="panel">
-      <h2>ACCESS CONTROL</h2>
+            <button id="scanBtn">RUN SECURITY SCAN</button>
+            <button id="threatBtn">SIMULATE THREAT</button>
+            <button id="resetBtn">RESET SYSTEM</button>
+        </section>
 
-      <h3 id="accessStatus">
-        <span class="access-dot"></span>
-        AWAITING AUTHENTICATION
-      </h3>
+        <section class="panel">
+            <h2>ACCESS CONTROL</h2>
 
-      <button id="grantBtn">GRANT ACCESS</button>
-      <button id="denyBtn">DENY ACCESS</button>
-    </section>
+            <h3 id="accessStatus">
+                <span class="access-dot"></span>
+                AWAITING AUTHENTICATION
+            </h3>
 
-    <section class="panel">
-      <h2>LIVE SYSTEM TERMINAL</h2>
-      <div id="terminal"></div>
-    </section>
+            <button id="grantBtn">GRANT ACCESS</button>
+            <button id="denyBtn">DENY ACCESS</button>
+        </section>
 
-  </main>
+        <section class="panel">
+            <h2>LIVE SYSTEM TERMINAL</h2>
+            <div id="terminal"></div>
+        </section>
+
+    </main>
 
 </div>
 
+<!-- JAVASCRIPT -->
 <script src="script.js"></script>
 
 </body>
